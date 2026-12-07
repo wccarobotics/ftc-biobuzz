@@ -15,13 +15,32 @@ public class DaveTeleop extends DaveBase {
     @Override
     public void loop() {
         super.loop();
+
+
+        if (gamepad1.dpadRightWasPressed()) {
+            launcherspeed = launcherspeed + 10;
+        }
+
+        if (gamepad1.dpadLeftWasPressed()) {
+            launcherspeed = launcherspeed - 10;
+        }
         if (gamepad1.dpadUpWasPressed()) {
-            fieldRelative = true;
-            imu.resetYaw();
+            launcherspeed = launcherspeed + 100;
         }
         if (gamepad1.dpadDownWasPressed()) {
-            fieldRelative = false;
+            launcherspeed = launcherspeed - 100;
         }
+
+        telemetry.addData("launcher speed", launcherspeed);
+
+        // Driving code
+        if (gamepad1.yWasPressed()) {
+            fieldRelative = !fieldRelative;
+            if (fieldRelative) {
+                imu.resetYaw();
+            }
+        }
+
         double heading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
         if (fieldRelative) {
             fieldRelativeDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x, heading);
@@ -94,7 +113,7 @@ public class DaveTeleop extends DaveBase {
          * Otherwise, we start spinning the launcher down.
          */
         if (gamepad1.right_bumper) {
-            launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+            launcher.setVelocity(launcherspeed);
         } else {
             launcher.setVelocity(0);
         }
@@ -106,11 +125,19 @@ public class DaveTeleop extends DaveBase {
          * add some power to the intake power. This can sometimes help dislodge stuck elements from
          * inside the hopper.
          */
-        if (gamepad1.right_bumper && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
+        if (gamepad1.right_bumper && launcher.getVelocity() > launcherspeed - 50) {
             //windmillServo.setPower(1);
-            intakePower += 0.5;
+            //intakePower += 0.5;
+            leftFeeder.setPower(1);
+            rightFeeder.setPower(1);
+            leftTransfer.setPower(1);
+            rightTransfer.setPower(1);
         } else {
             //windmillServo.setPower(0);
+            leftFeeder.setPower(0);
+            rightFeeder.setPower(0);
+            leftTransfer.setPower(0);
+            rightTransfer.setPower(0);
         }
     }
 }

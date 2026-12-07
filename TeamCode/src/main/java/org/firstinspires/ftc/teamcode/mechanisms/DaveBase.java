@@ -25,8 +25,8 @@ public abstract class DaveBase extends OpMode {
     protected CRServo leftTransfer = null;
     protected CRServo rightTransfer = null;
     protected IMU imu = null;
-    protected final int LAUNCHER_TARGET_VELOCITY = 1250; //2678 RPM
-    protected final int LAUNCHER_MIN_VELOCITY = 1200; //2571 RPM
+    protected int launcherspeed = 1250; //2678 RPM
+    //protected final int LAUNCHER_MIN_VELOCITY = 1200; //2571 RPM
     protected double intakePower;
     public final RevHubOrientationOnRobot.LogoFacingDirection LOGO_DIRECTION =
             RevHubOrientationOnRobot.LogoFacingDirection.LEFT;
